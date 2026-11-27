@@ -1,0 +1,61 @@
+import pygame, random
+
+WIDTH = 864
+HEIGHT = 768
+TITLE = "Flappy Bird Game"
+
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption(TITLE)
+
+tube = pygame.image.load("pygame projects/Images/tube.png")
+bg = pygame.image.load("pygame projects/Images/flappybird_bg.png")
+bird1 = pygame.image.load("pygame projects/Images/bird1.png")
+bird2 = pygame.image.load("pygame projects/Images/bird2.png")
+bird3 = pygame.image.load("pygame projects/Images/bird3.png")
+
+class Bird(pygame.sprite.Sprite):
+    def __init__(self, i, x, y):
+        super().__init__()
+        self.image = i
+        self.rect = self.image.get_rect()
+        self.rect.x = x
+        self.rect.y = y
+
+class Pipe(pygame.sprite.Sprite):
+    def __init__(self, i, x, y, pos):
+        super().__init__()
+        self.image = i
+        self.rect = self.image.get_rect()
+        if pos == "top":
+            self.image = pygame.transform.flip(self.image, True, False)
+        self.rect.x = x
+        self.rect.y = y
+    def update(self):
+        pipe.rect.x -= 1
+        if pipe.rect.right < 0:
+            self.kill()
+    
+
+bird = Bird(bird1, 400, 200)
+bird_group = pygame.sprite.Group()
+bird_group.add(bird)
+
+pipe = Pipe(tube, WIDTH, HEIGHT//2, "bottom")
+pipe2 = Pipe(tube, WIDTH, 200, "top")
+pipe_group = pygame.sprite.Group()
+pipe_group.add(pipe, pipe2)
+
+run = True
+
+while run == True:
+    screen.blit(bg, (0, 0))
+    bird_group.draw(screen)
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            run = False
+
+    pipe_group.draw(screen)
+    pipe_group.update()
+
+    pygame.display.update()
