@@ -1,4 +1,6 @@
-import pygame, random
+import pygame
+import random
+pygame.init()
 
 WIDTH = 864
 HEIGHT = 768
@@ -13,6 +15,10 @@ bird1 = pygame.image.load("pygame projects/Images/bird1.png")
 bird2 = pygame.image.load("pygame projects/Images/bird2.png")
 bird3 = pygame.image.load("pygame projects/Images/bird3.png")
 
+timer = 1200
+last_pipe = pygame.time.get_ticks()
+velocity = 10
+
 class Bird(pygame.sprite.Sprite):
     def __init__(self, i, x, y):
         super().__init__()
@@ -20,42 +26,56 @@ class Bird(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect.x = x
         self.rect.y = y
+        self.velocity = 2
+    def update(self):
+        self.rect.y += self.velocity
 
+        
 class Pipe(pygame.sprite.Sprite):
     def __init__(self, i, x, y, pos):
         super().__init__()
         self.image = i
         self.rect = self.image.get_rect()
         if pos == "top":
-            self.image = pygame.transform.flip(self.image, True, False)
-        self.rect.x = x
-        self.rect.y = y
+            self.image = pygame.transform.flip(self.image, False, True)
+            self.rect.bottomleft = (x, y)
+        elif pos == "bottom":
+            self.rect.topleft = (x, y)
     def update(self):
-        pipe.rect.x -= 1
-        if pipe.rect.right < 0:
+        self.rect.x -= 1
+        if self.rect.right < 0:
             self.kill()
     
-
 bird = Bird(bird1, 400, 200)
 bird_group = pygame.sprite.Group()
 bird_group.add(bird)
 
-pipe = Pipe(tube, WIDTH, HEIGHT//2, "bottom")
-pipe2 = Pipe(tube, WIDTH, 200, "top")
+pipe = Pipe(tube, WIDTH, random.randint(HEIGHT//3, (HEIGHT//3) * 2), "bottom")
+pipe2 = Pipe(tube, WIDTH, pipe.rect.y - 200, "top")
 pipe_group = pygame.sprite.Group()
 pipe_group.add(pipe, pipe2)
 
 run = True
 
 while run == True:
+    current_time = pygame.time.get_ticks()
+
     screen.blit(bg, (0, 0))
+    pipe_group.draw(screen)
+    pipe_group.update()
+    
+    if current_time - last_pipe > timer:
+        pipe = Pipe(tube, WIDTH, random.randint(HEIGHT//3, (HEIGHT//3) * 2), "bottom")
+        pipe2 = Pipe(tube, WIDTH, pipe.rect.y - 200, "top")
+        pipe_group.add(pipe, pipe2)
+        last_pipe = current_time
+
     bird_group.draw(screen)
+    bird_group.update()  
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
 
-    pipe_group.draw(screen)
-    pipe_group.update()
-
+    
     pygame.display.update()
